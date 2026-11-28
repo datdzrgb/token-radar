@@ -254,7 +254,9 @@ window.TRVIEWS = (() => {
     // The plan: what it costs, how long it runs, the seven steps verbatim.
     const f = r.farm;
     const weeks = Math.max(1, Math.ceil(f.hold_days / 7));
-    const opsUsd = f.weekly_usd * weeks + f.tx_usd * 3;
+    // Four pre-cadence transactions: setup costs two (step 2), the first two interactions one
+    // each (steps 3 and 4); then the weekly cadence for the whole hold window.
+    const opsUsd = f.tx_usd * 4 + f.weekly_usd * weeks;
     const spend = el('div', { class: 'spend' },
       el('span', {}, 'position ', el('b', {}, usd(f.capital_usd))),
       el('span', {}, `on ${f.chain ?? 'main network'} via ${f.wallet}`),

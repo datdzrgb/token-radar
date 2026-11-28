@@ -177,6 +177,20 @@ await waitFor(`document.querySelectorAll('tbody tr[data-slug]').length === 198`)
 check('back navigation returns to the board', await evaluate(`!location.hash.startsWith('#/p/')`),
   await evaluate(`location.hash`));
 
+// --- 5b. est. spend prices all four pre-cadence transactions ------------------
+// Setup costs two transactions and each of the first two interactions one (steps
+// 2-4); the spend strip must count all four plus the weekly fees of the hold.
+const ethSlug = await evaluate(`(window.RADAR.rows.find((r) => r.farm && r.farm.chain === 'Ethereum') || {}).slug`);
+await evaluate(`location.hash = '#/p/${ethSlug}'; true`);
+await waitFor(`document.querySelector('.spend') !== null`);
+check('est. spend counts setup plus first two interactions (Ethereum row)',
+  await evaluate(`(() => {
+    const f = window.RADAR.rows.find((x) => x.slug === '${ethSlug}').farm;
+    const weeks = Math.max(1, Math.ceil(f.hold_days / 7));
+    const expect = '≈' + window.TR.usd(f.tx_usd * 4 + f.weekly_usd * weeks);
+    return document.querySelector('.spend').textContent.includes(expect);
+  })()`), `#/p/${ethSlug}`);
+
 // --- 6. nothing on the page came over the network ----------------------------
 const remote = await evaluate(`performance.getEntriesByType('resource').map((r) => r.name).filter((n) => !n.startsWith('file:'))`);
 check('no remote requests', Array.isArray(remote) && remote.length === 0,
