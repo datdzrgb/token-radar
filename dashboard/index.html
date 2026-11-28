@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TOKEN/RADAR — pre-token launch board</title>
+<meta name="description" content="A static token launch radar over the sealed DefiLlama snapshot: screened pre-token candidates ranked by a conditional implied value, with a costed farm plan each.">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the board</a>
+
+<header class="mast">
+  <div class="mast-row">
+    <div class="brand">
+      <span class="wordmark">TOKEN<i>/</i>RADAR</span>
+      <span class="tag">pre-token launch board · sealed snapshot · no network</span>
+    </div>
+    <dl class="stats" id="mast-stats" aria-label="Coverage"></dl>
+  </div>
+  <nav class="tabs" aria-label="Views">
+    <a href="#/" data-view="board">Board</a>
+    <a href="#/trades" data-view="trades">Trades</a>
+    <a href="#/excluded" data-view="excluded">Screened out</a>
+    <a href="#/method" data-view="method">Method</a>
+  </nav>
+</header>
+
+<main id="main" tabindex="-1">
+  <p class="loading">Loading the board&hellip;</p>
+</main>
+
+<footer class="foot" id="foot"></footer>
+
+<noscript><p class="noscript">TOKEN/RADAR renders entirely offline but needs JavaScript for the board, the detail views and the filters.</p></noscript>
+<script src="z-data.js"></script>
+<script src="kit.js"></script>
+<script src="views.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
