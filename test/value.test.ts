@@ -134,6 +134,39 @@ test('the diagnostic falls back from cohort to band to global', () => {
   assert.ok(Number.isFinite(dL.delta));
 });
 
+test('a band with no real peers besides the candidate never self-diagnoses', () => {
+  // Four surging veterans form a cohort. Two contracting veterans share a real fallback band
+  // (one peer each — enough), while one growing veteran's band holds only itself and must
+  // fall through to the populated 'veteran' age band.
+  const mk = (slug: string, ch: number | null) =>
+    proto({ slug, category: 'Lending', change_7d: ch, listed_at: '2020-01-01', tvl_usd: 50_000_000 });
+  const s = snap({
+    protocols: [
+      proto({ slug: 'peer', name: 'Peer', mcap_usd: 20_000_000, symbol: 'P', tvl_usd: 100_000_000 }),
+      mk('a', 50), mk('b', 60), mk('c', 70), mk('d', 80),
+      mk('e', -30), mk('f', -40),
+      mk('lonely', 10),
+    ],
+  });
+  const ctx = buildValueContext(s, screenSnapshot(s).candidates);
+  const valued = screenSnapshot(s).candidates.map((c) => ({ p: c.protocol, v: valueOf(c.protocol, ctx) }));
+  const diag = buildDiagnostics(valued);
+  const by = (slug: string) => valued.find((x) => x.p.slug === slug)!;
+  assert.equal(diagnose(by('a').p, by('a').v, diag).basis, 'cohort');
+  for (const slug of ['e', 'f']) {
+    const { p, v } = by(slug);
+    const d = diagnose(p, v, diag);
+    assert.equal(d.basis, 'growth', `${slug} diagnosed on basis ${d.basis}`);
+    assert.equal(d.cohort_key, 'contracting|*');
+    assert.equal(d.cohort_size, 2);
+  }
+  const { p: lp, v: lv } = by('lonely');
+  const dL = diagnose(lp, lv, diag);
+  assert.equal(dL.basis, 'age');
+  assert.equal(dL.cohort_key, '*|veteran');
+  assert.equal(dL.cohort_size, 7);
+});
+
 test('valueOf is deterministic', () => {
   const s = marketSnap();
   const ctx1 = buildValueContext(s, screenSnapshot(s).candidates);

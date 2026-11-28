@@ -288,8 +288,10 @@ export function diagnose(p: SnapshotProtocol, v: Valuation, diag: Diagnostics): 
       basis: 'cohort',
     };
   }
+  // A band is accepted only when it holds real peers besides the candidate — the candidate is
+  // always a member of its own bands, so a one-member band would diagnose a row against itself.
   const g = diag.by_growth.get(v.growth_band);
-  if (g !== undefined) {
+  if (g !== undefined && g.members > 1) {
     return {
       cohort_key: `${v.growth_band}|*`,
       cohort_size: g.members,
@@ -300,7 +302,7 @@ export function diagnose(p: SnapshotProtocol, v: Valuation, diag: Diagnostics): 
     };
   }
   const a = diag.by_age.get(v.age_band);
-  if (a !== undefined) {
+  if (a !== undefined && a.members > 1) {
     return {
       cohort_key: `*|${v.age_band}`,
       cohort_size: a.members,
