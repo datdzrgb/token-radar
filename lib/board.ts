@@ -136,9 +136,9 @@ const ROUND4 = (n: number): number => Math.round(n * 1e4) / 1e4;
 
 /** The stated methodology, in plain sentences the dashboard can quote. */
 export const METHODOLOGY = [
-  'implied_value_usd = tvl_usd x peer_ratio x growth_mult x maturity_mult, rounded to whole dollars',
+  'implied_value_usd = tvl_usd x peer_ratio x growth_mult x maturity_mult; each factor is rounded to four decimals before pricing — the factors shown are the factors priced — and the product is rounded once to whole dollars, floored at $1',
   'peer_ratio is the median mcap/TVL of recorded-token protocols in the same category, each ratio winsorised to the peer set\'s 5th-95th percentile and shrunk toward the global median by 4 pseudo-peers; a category with no peer takes the global median',
-  'baseline_usd is tvl_usd x peer_ratio alone — the reproducible baseline each row reports beside the growth x age cohort diagnostic',
+  'baseline_usd is tvl_usd x peer_ratio alone, rounded to whole dollars and floored at $1 — the reproducible baseline each row reports beside the growth x age cohort diagnostic',
   'growth_mult = 1 + clamp(change_7d, -75%, +150%)/100 x 0.40; an unreported change is neutral',
   'maturity_mult = 0.80 + 0.40 x min(age, 1460d)/1460; an unreported listing date takes the candidate median age',
   'diagnostic_usd applies the median implied-per-TVL of the protocol\'s growth x age cohort to its own TVL; cohorts under 3 members fall back to the growth band, then the age band, then all candidates',

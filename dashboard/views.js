@@ -216,7 +216,7 @@ window.TRVIEWS = (() => {
     const basisNote = { cohort: 'full cohort', growth: 'growth band — cohort too small', age: 'age band — bands too small', global: 'all candidates — sparse data' }[r.diagnostic_basis] ?? r.diagnostic_basis;
     const scenarios = [
       scnRow('Baseline — TVL × peer multiple alone, no tilts', r.baseline_usd, false, 'the reproducible baseline each row reports'),
-      scnRow('Model — baseline × growth × maturity', r.implied_value_usd, true, 'the ranked figure'),
+      scnRow('Model — TVL × peer × growth × maturity', r.implied_value_usd, true, 'the ranked figure — the equation above'),
       scnRow(`Cohort diagnostic — ${r.cohort_key}`, r.diagnostic_usd, false,
         `${basisNote}${cohort ? `, ${cohort.members} members` : ''} · internal agreement, not validation`),
       r.peer_source === 'category' && Math.abs(r.peer_median - r.peer_ratio) > 1e-9

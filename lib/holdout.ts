@@ -10,7 +10,7 @@
 
 import type { Snapshot, SnapshotProtocol } from './snapshot.ts';
 import { ageDays } from './snapshot.ts';
-import { median, percentile, MODEL } from './value.ts';
+import { median, percentile, round4, MODEL } from './value.ts';
 import type { ModelConstants } from './value.ts';
 
 /** What the held-out run reports. Errors are multiplicative factors (1.0 would be perfect). */
@@ -79,14 +79,18 @@ export function holdoutDiagnostic(snapshot: Snapshot, imputedAgeDays: number, mo
     const p = peers[i]!;
     // Everything below is computed only from the other peers — the target's mcap is never read.
     const t = looTable([...rows.slice(0, i), ...rows.slice(i + 1)], model);
-    const ratio = looRatio(p.category ?? '', t, model);
+    // Factors carry the same four-decimal quantization the live formula stores and prices with,
+    // and the predictions take its whole-dollar rounding and bounds: this is the full formula
+    // the board ships, scored held-out — not a smoother unrounded variant of it.
+    const ratio = round4(looRatio(p.category ?? '', t, model));
     const age = ageDays(snapshot.as_of, p.listed_at) ?? imputedAgeDays;
     const change = Math.min(model.growth_cap_pct, Math.max(model.growth_floor_pct, p.change_7d ?? 0));
-    const growthMult = 1 + (change / 100) * model.growth_weight;
-    const maturityMult =
-      model.maturity_floor + (Math.min(Math.max(age, 0), model.maturity_full_days) / model.maturity_full_days) * model.maturity_range;
-    errB.push(miss(p.tvl_usd * ratio, p.mcap_usd!));
-    errF.push(miss(p.tvl_usd * ratio * growthMult * maturityMult, p.mcap_usd!));
+    const growthMult = round4(1 + (change / 100) * model.growth_weight);
+    const maturityMult = round4(
+      model.maturity_floor + (Math.min(Math.max(age, 0), model.maturity_full_days) / model.maturity_full_days) * model.maturity_range,
+    );
+    errB.push(miss(Math.max(1, Math.round(p.tvl_usd * ratio)), p.mcap_usd!));
+    errF.push(miss(Math.max(1, Math.min(model.implied_max_usd, Math.round(p.tvl_usd * ratio * growthMult * maturityMult))), p.mcap_usd!));
   }
 
   const med = (xs: number[]): number => Math.round(median([...xs].sort((a, b) => a - b)) * 100) / 100;

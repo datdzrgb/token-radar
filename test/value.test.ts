@@ -186,6 +186,14 @@ test('sealed snapshot: every candidate gets a positive implied value and diagnos
   for (const { p, v } of valued) {
     assert.ok(Number.isSafeInteger(v.implied_value_usd) && v.implied_value_usd > 0, p.slug);
     assert.ok(v.implied_value_usd <= MODEL.implied_max_usd, p.slug);
+    // The factors stored in the payload are the ones priced: the detail-view equation and the
+    // scenario rows must reproduce implied and baseline from them exactly.
+    assert.equal(
+      v.implied_value_usd,
+      Math.max(1, Math.min(MODEL.implied_max_usd, Math.round(p.tvl_usd * v.peer_ratio * v.growth_mult * v.maturity_mult))),
+      `${p.slug} shown factors do not reproduce implied`,
+    );
+    assert.equal(v.baseline_usd, Math.max(1, Math.round(p.tvl_usd * v.peer_ratio)), `${p.slug} baseline`);
     assert.ok(v.peer_ratio > 0 && v.peer_ratio <= ctx.peers.winsor_hi + 1e-9, `${p.slug} ratio ${v.peer_ratio}`);
     const d = diagnose(p, v, diag);
     assert.ok(d.diagnostic_usd > 0, p.slug);

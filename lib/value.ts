@@ -174,19 +174,22 @@ export function valueOf(p: SnapshotProtocol, ctx: ValueContext, model: ModelCons
   const effectiveAge = age ?? Math.round(ctx.imputed_age_days);
   const change = p.change_7d ?? 0;
   const clampedChange = Math.min(model.growth_cap_pct, Math.max(model.growth_floor_pct, change));
-  const growthMult = 1 + (clampedChange / 100) * model.growth_weight;
-  const maturityMult = model.maturity_floor + (Math.min(Math.max(effectiveAge, 0), model.maturity_full_days) / model.maturity_full_days) * model.maturity_range;
-  const baseline = Math.max(1, Math.round(p.tvl_usd * peer.ratio));
-  const implied = Math.max(1, Math.min(model.implied_max_usd, Math.round(p.tvl_usd * peer.ratio * growthMult * maturityMult)));
+  // Factors are rounded to the four decimals the payload stores *before* pricing, so the factors
+  // shown in the detail equation and reused by the scenarios reproduce implied exactly.
+  const growthMult = round4(1 + (clampedChange / 100) * model.growth_weight);
+  const maturityMult = round4(model.maturity_floor + (Math.min(Math.max(effectiveAge, 0), model.maturity_full_days) / model.maturity_full_days) * model.maturity_range);
+  const peerRatio = round4(peer.ratio);
+  const baseline = Math.max(1, Math.round(p.tvl_usd * peerRatio));
+  const implied = Math.max(1, Math.min(model.implied_max_usd, Math.round(p.tvl_usd * peerRatio * growthMult * maturityMult)));
   return {
     implied_value_usd: implied,
     baseline_usd: baseline,
-    peer_ratio: round4(peer.ratio),
+    peer_ratio: peerRatio,
     peer_median: round4(peer.median),
     peer_count: peer.peers,
     peer_source: peer.source,
-    growth_mult: round4(growthMult),
-    maturity_mult: round4(maturityMult),
+    growth_mult: growthMult,
+    maturity_mult: maturityMult,
     age_days: age,
     effective_age_days: effectiveAge,
     growth_band: growthBand(p.change_7d),
