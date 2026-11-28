@@ -190,7 +190,7 @@ window.TRVIEWS = (() => {
         el('div', { class: 'cond' },
           'a conditional model estimate if the record holds — what the protocol might be worth with a token, not the odds one appears'),
         el('div', { class: 'cond' },
-          `baseline ${usd(r.baseline_usd)} · cohort diagnostic ${usd(r.diagnostic_usd)} (${shareDelta(r.diagnostic_delta)} vs model)`)));
+          `baseline ${usd(r.baseline_usd)} · cohort diagnostic ${usd(r.diagnostic_usd)} · model ${shareDelta(r.diagnostic_delta)} vs cohort`)));
 
     // The equation, spelled out factor by factor.
     const peerSrc = r.peer_source === 'category'

@@ -172,6 +172,15 @@ const topSlug = await evaluate(`window.RADAR.rows[0].slug`);
 await evaluate(`location.hash = '#/p/${topSlug}'; true`);
 await waitFor(`document.querySelectorAll('.eq tr').length >= 5 && document.querySelectorAll('.plan li').length === 7`);
 check('detail shows the equation and seven steps', true, `#/p/${topSlug}`);
+// diagnostic_delta is implied/diagnostic − 1 — the model's distance from the
+// cohort, so the detail line must read 'model ±N% vs cohort', never the reverse.
+check('delta direction is model vs cohort',
+  await evaluate(`(() => {
+    const r = window.RADAR.rows.find((x) => x.slug === '${topSlug}');
+    const d = r.implied_value_usd / r.diagnostic_usd - 1;
+    return Math.abs(d - r.diagnostic_delta) < 0.0001 &&
+      document.querySelectorAll('.cond')[1].textContent.includes('model ' + window.TR.shareDelta(r.diagnostic_delta) + ' vs cohort');
+  })()`));
 await evaluate(`document.querySelector('.detail-nav .back').click(); true`);
 await waitFor(`document.querySelectorAll('tbody tr[data-slug]').length === 198`);
 check('back navigation returns to the board', await evaluate(`!location.hash.startsWith('#/p/')`),
